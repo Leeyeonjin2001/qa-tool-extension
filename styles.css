@@ -1,0 +1,107 @@
+/* QA Feedback Tool — Extension content script styles */
+/* CSS namespace: .qa-feedback-, .qa-settings-, .qa-session- */
+/* z-index range: 99980-100000 */
+
+.qa-feedback-panel { position:fixed; z-index:99999; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; font-size:13px; color:#e2e8f0; user-select:none; }
+.qa-feedback-panel * { box-sizing:border-box; }
+.qa-feedback-panel-inner { background:#1e293b; border-radius:12px; box-shadow:0 8px 32px rgba(0,0,0,0.4); overflow:hidden; min-width:220px; }
+.qa-feedback-panel-header { padding:10px 14px; background:#0f172a; cursor:move; display:flex; align-items:center; justify-content:space-between; }
+.qa-feedback-panel-header span { font-weight:600; font-size:13px; }
+.qa-feedback-panel-body { padding:6px 0; }
+.qa-feedback-btn { display:flex; align-items:center; gap:8px; width:100%; padding:9px 14px; background:none; border:none; color:#cbd5e1; font-size:13px; cursor:pointer; text-align:left; transition:background .15s; }
+.qa-feedback-btn:hover { background:#334155; color:#f1f5f9; }
+.qa-feedback-btn.active { background:#2563eb; color:#fff; }
+.qa-feedback-btn .qa-fb-icon { width:18px; text-align:center; flex-shrink:0; }
+.qa-feedback-sep { height:1px; background:#334155; margin:4px 0; }
+.qa-feedback-badge-count { background:#ef4444; color:#fff; font-size:10px; border-radius:8px; padding:1px 6px; margin-left:auto; font-weight:600; }
+.qa-feedback-collapse-btn { background:none; border:none; color:#94a3b8; cursor:pointer; font-size:16px; padding:2px 4px; }
+
+/* Overlay */
+.qa-feedback-hover-overlay { position:fixed; pointer-events:none; z-index:99990; border:2px solid #3b82f6; background:rgba(59,130,246,0.08); transition:all .05s; }
+.qa-feedback-selected-overlay { position:absolute; z-index:99980; border:2px solid #ef4444; background:rgba(239,68,68,0.06); pointer-events:none; border-radius:4px; }
+.qa-feedback-number-badge { position:absolute; top:-10px; left:-10px; z-index:99981; background:#ef4444; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; pointer-events:auto; cursor:pointer; }
+.qa-feedback-area-select { position:fixed; z-index:99991; border:2px dashed #f59e0b; background:rgba(245,158,11,0.1); pointer-events:none; }
+
+/* Popup */
+.qa-feedback-popup { position:fixed; z-index:99998; background:#fff; border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,0.25); width:340px; color:#1e293b; }
+.qa-feedback-popup-header { padding:14px 16px 10px; border-bottom:1px solid #e2e8f0; cursor:move; }
+.qa-feedback-popup-header .qa-fb-sel { font-size:12px; color:#64748b; font-family:monospace; word-break:break-all; }
+.qa-feedback-popup-header .qa-fb-loc { font-size:11px; color:#94a3b8; margin-top:2px; }
+.qa-feedback-popup-body { padding:14px 16px; }
+.qa-feedback-popup-body textarea { width:100%; min-height:80px; border:1px solid #e2e8f0; border-radius:8px; padding:10px; font-size:13px; font-family:inherit; resize:vertical; outline:none; }
+.qa-feedback-popup-body textarea:focus { border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,0.15); }
+.qa-feedback-popup-footer { padding:10px 16px 14px; display:flex; gap:8px; justify-content:flex-end; }
+.qa-feedback-popup-footer button { padding:7px 16px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; }
+.qa-feedback-popup-footer .qa-fb-save { background:#2563eb; color:#fff; }
+.qa-feedback-popup-footer .qa-fb-save:hover { background:#1d4ed8; }
+.qa-feedback-popup-footer .qa-fb-cancel { background:#f1f5f9; color:#475569; }
+.qa-feedback-popup-footer .qa-fb-delete { background:#fef2f2; color:#ef4444; }
+
+/* Settings popup (centered with backdrop) */
+.qa-settings-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:100000; display:flex; align-items:center; justify-content:center; }
+.qa-settings-modal { background:#1e293b; border-radius:16px; width:360px; box-shadow:0 12px 40px rgba(0,0,0,0.5); color:#e2e8f0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.qa-settings-modal-header { padding:16px 20px; border-bottom:1px solid #334155; display:flex; align-items:center; justify-content:space-between; }
+.qa-settings-modal-header h3 { font-size:15px; font-weight:600; margin:0; }
+.qa-settings-modal-body { padding:16px 20px; }
+.qa-settings-row { display:flex; align-items:center; justify-content:space-between; padding:8px 0; font-size:13px; color:#cbd5e1; }
+.qa-settings-key { background:#334155; padding:3px 10px; border-radius:4px; font-family:monospace; font-size:12px; min-width:32px; text-align:center; }
+.qa-settings-change { background:none; border:1px solid #475569; color:#94a3b8; padding:3px 10px; border-radius:4px; font-size:11px; cursor:pointer; }
+.qa-settings-change:hover { border-color:#3b82f6; color:#3b82f6; }
+.qa-settings-change.listening { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+.qa-settings-modal-footer { padding:12px 20px; border-top:1px solid #334155; display:flex; gap:8px; justify-content:flex-end; }
+.qa-settings-modal-footer button { padding:7px 16px; border-radius:8px; font-size:12px; font-weight:500; cursor:pointer; border:none; }
+.qa-settings-btn-restore { background:#334155; color:#94a3b8; }
+.qa-settings-btn-restore:hover { background:#475569; color:#e2e8f0; }
+.qa-settings-btn-close { background:#475569; color:#e2e8f0; }
+.qa-settings-btn-close:hover { background:#64748b; }
+.qa-settings-btn-save { background:#2563eb; color:#fff; }
+.qa-settings-btn-save:hover { background:#1d4ed8; }
+
+/* Feedback type tabs */
+.qa-feedback-type-tabs { display:flex; gap:4px; padding:8px 16px 4px; }
+.qa-feedback-type-tab { padding:5px 12px; border-radius:6px; font-size:12px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; color:#64748b; }
+.qa-feedback-type-tab.active { background:#1e293b; color:#fff; border-color:#1e293b; }
+
+/* Output modal */
+.qa-feedback-output-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:99999; display:flex; align-items:center; justify-content:center; }
+.qa-feedback-output-modal { background:#fff; border-radius:16px; width:90%; max-width:640px; max-height:85vh; display:flex; flex-direction:column; color:#1e293b; }
+.qa-feedback-output-modal-header { padding:18px 20px; border-bottom:1px solid #e2e8f0; display:flex; align-items:center; justify-content:space-between; }
+.qa-feedback-output-modal-header h3 { font-size:16px; margin:0; }
+.qa-feedback-output-levels { display:flex; gap:6px; padding:12px 20px; border-bottom:1px solid #f1f5f9; }
+.qa-feedback-output-levels button { padding:5px 12px; border-radius:6px; font-size:12px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; color:#64748b; }
+.qa-feedback-output-levels button.active { background:#1e293b; color:#fff; border-color:#1e293b; }
+.qa-feedback-output-pre { flex:1; overflow:auto; padding:16px 20px; }
+.qa-feedback-output-pre pre { white-space:pre-wrap; font-size:12px; line-height:1.6; font-family:'SF Mono',Menlo,monospace; background:#f8fafc; padding:16px; border-radius:8px; border:1px solid #e2e8f0; }
+.qa-feedback-output-actions { padding:14px 20px; border-top:1px solid #e2e8f0; display:flex; gap:8px; justify-content:flex-end; }
+.qa-feedback-output-actions button { padding:8px 20px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; }
+
+/* Review mode pin */
+.qa-feedback-review-overlay { position:absolute; z-index:99980; border:2px solid #f59e0b; background:rgba(245,158,11,0.08); pointer-events:none; border-radius:4px; }
+.qa-feedback-review-overlay.not-found { border-color:#6b7280; background:rgba(107,114,128,0.08); }
+.qa-feedback-review-badge { position:absolute; top:-10px; left:-10px; z-index:99981; background:#f59e0b; color:#fff; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; pointer-events:auto; cursor:pointer; }
+.qa-feedback-review-badge.not-found { background:#6b7280; }
+.qa-feedback-review-badge.fixed { background:#22c55e; }
+.qa-feedback-review-badge.not-fixed { background:#ef4444; }
+
+/* Review popup */
+.qa-feedback-review-popup { position:fixed; z-index:99998; background:#fff; border-radius:12px; box-shadow:0 12px 40px rgba(0,0,0,0.25); width:320px; color:#1e293b; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+.qa-feedback-review-popup-header { padding:14px 16px 10px; border-bottom:1px solid #e2e8f0; cursor:move; }
+.qa-feedback-review-popup-body { padding:14px 16px; }
+.qa-review-radio-group { display:flex; flex-direction:column; gap:8px; margin:10px 0; }
+.qa-review-radio { display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:8px; cursor:pointer; font-size:13px; border:1px solid #e2e8f0; transition:background .15s; }
+.qa-review-radio:hover { background:#f8fafc; }
+.qa-review-radio.selected { border-color:#2563eb; background:#eff6ff; }
+.qa-review-radio input { display:none; }
+
+/* Review complete button */
+.qa-feedback-btn.review-complete { background:#f59e0b; color:#fff; }
+.qa-feedback-btn.review-complete:hover { background:#d97706; }
+
+/* Toast */
+.qa-feedback-toast { position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:#1e293b; color:#e2e8f0; padding:10px 20px; border-radius:8px; font-size:13px; z-index:100000; box-shadow:0 4px 16px rgba(0,0,0,0.3); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
+
+/* Mobile */
+@media(max-width:480px) {
+  .qa-feedback-popup { width:calc(100vw - 24px); left:12px!important; }
+  .qa-feedback-output-modal { width:96%; }
+}

@@ -1,5 +1,6 @@
 (function() {
   'use strict';
+  console.log('[QA Feedback] Script start');
 
   /* ===== State ===== */
   const STATE = {
@@ -26,7 +27,7 @@
     try {
       const data = STATE.feedbacks.map(fb => ({ ...fb, el: null }));
       await chrome.storage.local.set({ [STORAGE_KEY]: { feedbacks: data, nextId: STATE.nextId } });
-    } catch(e) {}
+    } catch(e) { console.warn('[QA Feedback] saveFeedbacks 실패:', e); }
   }
 
   async function restoreFeedbacks() {
@@ -53,14 +54,14 @@
       });
 
       updateCount();
-    } catch(e) {}
+    } catch(e) { console.warn('[QA Feedback] restoreFeedbacks 실패:', e); }
   }
 
   async function getSessionsData() {
     try {
       const result = await chrome.storage.local.get(SESSIONS_KEY);
       return result[SESSIONS_KEY] || { sessions: [] };
-    } catch(e) { return { sessions: [] }; }
+    } catch(e) { console.warn('[QA Feedback] getSessionsData 실패:', e); return { sessions: [] }; }
   }
 
   async function saveSessionsData(data) {
@@ -149,7 +150,9 @@
   let panel, hoverOverlay, areaBox;
 
   function buildPanel() {
+    console.log('[QA Feedback] Building panel');
     panel = ce('div', 'qa-feedback-panel');
+    panel.style.position = 'fixed';
     panel.style.bottom = '20px';
     panel.style.right = '20px';
     panel.innerHTML = `
@@ -315,6 +318,7 @@
   }
 
   function onMouseMove(e) {
+    if (!hoverOverlay) return;
     if (!STATE.active || STATE.mode !== 'element' || isQaElement(e.target)) {
       hoverOverlay.style.display = 'none';
       return;
@@ -332,7 +336,7 @@
     if (STATE.mode === 'element') {
       e.preventDefault();
       e.stopPropagation();
-      hoverOverlay.style.display = 'none';
+      if (hoverOverlay) hoverOverlay.style.display = 'none';
       showFeedbackPopup(e.target, e.shiftKey);
     }
   }
@@ -350,7 +354,7 @@
   }
 
   function onAreaDown(e) {
-    if (!STATE.active || STATE.mode !== 'area' || isQaElement(e.target)) return;
+    if (!areaBox || !STATE.active || STATE.mode !== 'area' || isQaElement(e.target)) return;
     e.preventDefault();
     STATE.dragStart = { x: e.clientX, y: e.clientY };
     areaBox.style.display = 'block';
@@ -360,7 +364,7 @@
     areaBox.style.height = '0';
   }
   function onAreaMove(e) {
-    if (!STATE.dragStart) return;
+    if (!areaBox || !STATE.dragStart) return;
     const x = Math.min(STATE.dragStart.x, e.clientX);
     const y = Math.min(STATE.dragStart.y, e.clientY);
     const w = Math.abs(e.clientX - STATE.dragStart.x);
@@ -371,7 +375,7 @@
     areaBox.style.height = h + 'px';
   }
   function onAreaUp(e) {
-    if (!STATE.dragStart) return;
+    if (!areaBox || !STATE.dragStart) return;
     const x = Math.min(STATE.dragStart.x, e.clientX);
     const y = Math.min(STATE.dragStart.y, e.clientY);
     const w = Math.abs(e.clientX - STATE.dragStart.x);
@@ -1645,7 +1649,7 @@
           shortcutKeys[k] = normalizeKeyConfig(saved[k]);
         });
       }
-    } catch(e) {}
+    } catch(e) { console.warn('[QA Feedback] loadShortcuts 실패:', e); }
   }
 
   async function saveShortcuts() {
@@ -1802,7 +1806,12 @@
   /* ===== Chrome Extension Message Handler ===== */
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.action === 'toggle-qa') {
-      toggleActive();
+      // popup에서 state를 보내면 해당 상태로 동기화, 아니면 토글
+      if (typeof msg.state === 'boolean' && msg.state !== STATE.active) {
+        toggleActive();
+      } else if (typeof msg.state !== 'boolean') {
+        toggleActive();
+      }
     }
     if (msg.action === 'get-status') {
       sendResponse({ active: STATE.active, feedbackCount: STATE.feedbacks.length });
@@ -1819,7 +1828,7 @@
     try {
       const result = await chrome.storage.local.get(ALERTS_KEY);
       capturedAlerts = (result[ALERTS_KEY] && result[ALERTS_KEY].alerts) || [];
-    } catch(e) { capturedAlerts = []; }
+    } catch(e) { console.warn('[QA Feedback] loadCapturedAlerts 실패:', e); capturedAlerts = []; }
     updateAlertCount();
   }
 
@@ -1919,13 +1928,60 @@
 
   /* ===== Init ===== */
   async function init() {
-    await loadShortcuts();
-    buildPanel();
-    buildSettings();
-    updateHints();
-    await restoreFeedbacks();
-    await loadCapturedAlerts();
-    console.log('[QA Feedback] Content script loaded');
+    console.log('[QA Feedback] Init called');
+    // Extension 리로드 시 이전 content script의 패널이 남아있으면 제거
+    const existing = document.querySelector('.qa-feedback-panel');
+    if (existing) existing.remove();
+
+    // document.body가 준비될 때까지 대기
+    if (!document.body) {
+      await new Promise(resolve => {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', resolve, { once: true });
+        } else {
+          resolve();
+        }
+      });
+    }
+
+    try {
+      await loadShortcuts();
+    } catch(e) {
+      console.warn('[QA Feedback] loadShortcuts 실패:', e);
+    }
+
+    try {
+      buildPanel();
+    } catch(e) {
+      console.error('[QA Feedback] buildPanel 실패:', e);
+      return; // 패널 없으면 나머지 무의미
+    }
+
+    try {
+      buildSettings();
+    } catch(e) {
+      console.warn('[QA Feedback] buildSettings 실패:', e);
+    }
+
+    try {
+      updateHints();
+    } catch(e) {
+      console.warn('[QA Feedback] updateHints 실패:', e);
+    }
+
+    try {
+      await restoreFeedbacks();
+    } catch(e) {
+      console.warn('[QA Feedback] restoreFeedbacks 실패:', e);
+    }
+
+    try {
+      await loadCapturedAlerts();
+    } catch(e) {
+      console.warn('[QA Feedback] loadCapturedAlerts 실패:', e);
+    }
+
+    console.log('[QA Feedback] Content script loaded — 패널 버튼:', panel ? panel.querySelectorAll('.qa-feedback-btn').length : 0);
   }
 
   init();
